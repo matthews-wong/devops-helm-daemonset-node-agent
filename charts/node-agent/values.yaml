@@ -1,0 +1,35 @@
+image:
+  repository: cr.fluentbit.io/fluent/fluent-bit
+  tag: "3.2.2"
+  pullPolicy: IfNotPresent
+
+# Keep the default priority class name in step with the one the cluster ships.
+priorityClassName: system-node-critical
+
+updateStrategy:
+  # Number of nodes allowed to run without an agent during a rollout.
+  maxUnavailable: 1
+
+# Run on every node, including tainted ones.
+tolerations:
+  - operator: Exists
+
+nodeSelector:
+  kubernetes.io/os: linux
+
+hostLogPath: /var/log
+
+# Port serving /api/v1/health, used by every probe.
+httpPort: 2020
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
+
+config:
+  logLevel: info
+  flushSeconds: 5
