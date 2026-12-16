@@ -27,3 +27,14 @@ helm install node-agent charts/node-agent -n logging --create-namespace
 
 `make validate` runs `helm lint`, renders both environment value files and checks
 the output with `kubeconform`. See the Makefile for the exact commands.
+
+## Design notes
+
+- `tolerations: [{operator: Exists}]` is the default so the agent covers every node.
+  Narrow it in your values if some pools should stay unobserved.
+- `maxUnavailable` is `1` in prod, so a broken image stops after one node, and `100%`
+  in dev for fast iteration.
+- The config checksum annotation restarts the pods when the ConfigMap changes.
+- `scripts/check_daemonset.py` fails the build if a values change drops a probe, a limit,
+  a toleration, or makes the host log mount writable.
+- Validated with Helm v4 and kubeconform v0.6.7 against Kubernetes 1.33.
